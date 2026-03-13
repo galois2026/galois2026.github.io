@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>True or False — Galois Theory</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    .katex { font-size: 1.01em; }
+    body {
+      font-family: "Palatino Linotype", Palatino, Georgia, serif;
+      background: #f5f5f0;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: 10vh;
+    }
+    .container {
+      max-width: 600px;
+      width: 100%;
+      padding: 20px;
+    }
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    #start-screen { text-align: center; }
+    #start-screen h1 { font-size: 2em; margin-bottom: 0.3em; }
+    #start-screen .subtitle {
+      font-size: 1.1em; margin-bottom: 1.5em; color: #555;
+    }
+    #start-screen .meta {
+      font-size: 0.95em; color: #888; margin-bottom: 1.5em;
+    }
+
+    .streak-line {
+      text-align: center; font-size: 1.3em; margin-bottom: 12px;
+    }
+    .streak-line span { font-weight: bold; }
+
+    .timer-track {
+      width: 100%;
+      height: 8px;
+      background: #ddd;
+      border-radius: 4px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: #4caf50;
+      border-radius: 4px;
+      transition: background-color 500ms;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 32px 28px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: background-color 0.3s;
+    }
+    .card.correct { background-color: #e8f5e9; }
+    .card.incorrect { background-color: #ffebee; }
+
+    .source-label {
+      font-size: 0.85em; color: #999; margin-bottom: 8px;
+    }
+    .question-text {
+      font-size: 1.25em; line-height: 1.55;
+    }
+
+    .answer-buttons {
+      display: flex;
+      gap: 16px;
+    }
+    .answer-buttons button {
+      flex: 1;
+      padding: 16px 0;
+      font-size: 1.2em;
+      font-weight: bold;
+      border: 2px solid #ccc;
+      border-radius: 10px;
+      cursor: pointer;
+      background: #fff;
+      transition: background-color 0.15s, border-color 0.15s;
+      font-family: inherit;
+    }
+    .answer-buttons button:disabled {
+      opacity: 0.5; cursor: default;
+    }
+    .btn-true { color: #2e7d32; }
+    .btn-true:hover:not(:disabled) {
+      background: #e8f5e9; border-color: #4caf50;
+    }
+    .btn-false { color: #c62828; }
+    .btn-false:hover:not(:disabled) {
+      background: #ffebee; border-color: #ef5350;
+    }
+
+    #end-screen h2 { font-size: 1.8em; margin-bottom: 0.5em; text-align: center; }
+    .streak-label {
+      text-align: center; font-size: 1em; color: #888;
+      margin-bottom: 0.25em;
+    }
+    .final-streak {
+      text-align: center;
+      font-size: 3em; font-weight: bold; color: #1565c0;
+      margin-bottom: 0.5em;
+    }
+    .end-perfect {
+      text-align: center;
+      font-size: 1.1em; color: #555; margin-bottom: 1.5em;
+    }
+
+    .end-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+      text-align: left;
+    }
+    .end-card .source-label { margin-bottom: 6px; }
+    .end-statement {
+      font-size: 1.15em; line-height: 1.5; margin-bottom: 16px;
+    }
+    .end-verdict {
+      font-size: 1.05em; font-weight: bold; margin-bottom: 14px;
+    }
+    .end-verdict.is-true { color: #2e7d32; }
+    .end-verdict.is-false { color: #c62828; }
+    .end-explanation {
+      font-size: 1em; line-height: 1.55; color: #444;
+      border-top: 1px solid #eee; padding-top: 14px;
+    }
+
+    .end-buttons { text-align: center; }
+
+    .leaderboard-section {
+      margin-top: 24px;
+    }
+    .leaderboard-section h3 {
+      text-align: center;
+      font-size: 1.1em;
+      color: #555;
+      margin-bottom: 10px;
+    }
+    .leaderboard-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    .leaderboard-card table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95em;
+      table-layout: fixed;
+    }
+    .leaderboard-card th {
+      text-align: center;
+      color: #888;
+      font-weight: normal;
+      padding: 4px 8px 8px;
+      border-bottom: 1px solid #eee;
+    }
+    .leaderboard-card th:first-child,
+    .leaderboard-card td:first-child {
+      text-align: right;
+      width: 2.5em;
+    }
+    .leaderboard-card th:last-child,
+    .leaderboard-card td:last-child {
+      text-align: right;
+      width: 4em;
+    }
+    .leaderboard-card td {
+      padding: 6px 8px;
+      text-align: center;
+    }
+    .leaderboard-card tr.highlight td {
+      font-weight: bold;
+      color: #1565c0;
+    }
+
+    .new-best-badge {
+      display: inline-block;
+      background: #ff9800;
+      color: #fff;
+      font-size: 0.85em;
+      font-weight: bold;
+      padding: 3px 10px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .name-prompt {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .name-prompt input {
+      font-family: inherit;
+      font-size: 1em;
+      padding: 10px 14px;
+      border: 2px solid #ccc;
+      border-radius: 8px;
+      outline: none;
+      width: 200px;
+      margin-right: 8px;
+    }
+    .name-prompt input:focus {
+      border-color: #1565c0;
+    }
+    .name-prompt button {
+      font-family: inherit;
+      font-size: 1em;
+      font-weight: bold;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      background: #1565c0;
+      color: #fff;
+      cursor: pointer;
+    }
+    .name-prompt button:hover {
+      background: #0d47a1;
+    }
+
+    .btn-action {
+      display: inline-block;
+      padding: 14px 40px;
+      font-size: 1.2em;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: #1565c0;
+      color: #fff;
+      font-family: inherit;
+      transition: background 0.2s;
+    }
+    .btn-action:hover { background: #0d47a1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div id="start-screen" class="screen active">
+      <h1>True or False</h1>
+      <p class="subtitle">
+        Galois theory propositions from the problem sets.<br>
+        How long a streak can you get?
+      </p>
+      <p class="meta">
+        97 statements &middot; 10 seconds each &middot;
+        one wrong answer ends the game
+      </p>
+      <button class="btn-action" onclick="startGame()">Start</button>
+      <div id="start-leaderboard" class="leaderboard-section" style="display:none"></div>
+    </div>
+
+    <div id="game-screen" class="screen">
+      <div class="streak-line">Streak: <span id="streak-count">0</span></div>
+      <div class="timer-track">
+        <div class="timer-fill" id="timer-fill"></div>
+      </div>
+      <div class="card" id="card">
+        <div class="source-label" id="source-label"></div>
+        <div class="question-text" id="question-text"></div>
+      </div>
+      <div class="answer-buttons">
+        <button class="btn-true" id="btn-true" onclick="answer(true)">True</button>
+        <button class="btn-false" id="btn-false" onclick="answer(false)">False</button>
+      </div>
+    </div>
+
+    <div id="end-screen" class="screen">
+      <h2 id="end-title"></h2>
+      <div class="streak-label" id="streak-label"></div>
+      <div class="final-streak" id="final-streak"></div>
+      <div class="end-perfect" id="end-perfect"></div>
+      <div class="end-card" id="end-card">
+        <div class="source-label" id="end-source"></div>
+        <div class="end-statement" id="end-statement"></div>
+        <div class="end-verdict" id="end-verdict"></div>
+        <div class="end-explanation" id="end-explanation"></div>
+      </div>
+      <div id="end-new-best" style="text-align:center;display:none">
+        <span class="new-best-badge">New best!</span>
+      </div>
+      <div id="name-prompt" class="name-prompt" style="display:none">
+        <input id="name-input" type="text" placeholder="Your name"
+               maxlength="20"
+               onkeydown="if(event.key==='Enter')submitName()">
+        <button onclick="submitName()">Submit</button>
+      </div>
+      <div class="end-buttons">
+        <button class="btn-action" onclick="startGame()">Play again</button>
+      </div>
+      <div id="end-leaderboard" class="leaderboard-section" style="display:none"></div>
+    </div>
+
+  </div>
+
+  <script type="module">
+    import { generateSecretKey, getPublicKey, finalizeEvent }
+      from "https://esm.sh/nostr-tools@2";
+    import { SimplePool } from "https://esm.sh/nostr-tools@2/pool";
+
+    var questions = [
+      // PS1 Q15
+      {text: "Every subring of an integral domain is an integral domain.",
+       answer: true, source: "PS1 Q15a",
+       explanation: "A subring inherits the no-zero-divisors property from the ambient integral domain."},
+
+      {text: "Any pair of polynomials has a gcd.",
+       answer: false, source: "PS1 Q15b",
+       explanation: "Over a general ring, gcds may not exist. In $\\mathbb{Z}[\\sqrt{-5}]$, the elements $2$ and $1+\\sqrt{-5}$ have no gcd, so the same problem arises for polynomials over such rings."},
+
+      {text: "The function $\\deg$ which sends $f$ to $\\deg f$ is a ring homomorphism $R[t] \\to \\mathbb{Z}$.",
+       answer: false, source: "PS1 Q15c",
+       explanation: "A ring homomorphism would require $\\deg(fg) = \\deg(f) \\cdot \\deg(g)$, but in fact $\\deg(fg) = \\deg f + \\deg g$. Also $\\deg(f+g) \\neq \\deg f + \\deg g$ in general."},
+
+      {text: "Every ring has a field of fractions.",
+       answer: false, source: "PS1 Q15d",
+       explanation: "Only integral domains have fields of fractions. For example, $\\mathbb{Z}_6$ has zero divisors ($2 \\cdot 3 = 0$) and cannot be embedded in a field."},
+
+      {text: "Every field is isomorphic to its field of fractions.",
+       answer: true, source: "PS1 Q15e",
+       explanation: "Every element $a$ of a field $F$ can be written as $a/1$, so $F$ is its own field of fractions."},
+
+      {text: "$\\mathbb{Z}_n$ is an integral domain if and only if it is a field.",
+       answer: true, source: "PS1 Q15f",
+       explanation: "$\\mathbb{Z}_n$ is an integral domain iff $n$ is prime iff $\\mathbb{Z}_n$ is a field."},
+
+      {text: "Every integral domain is a field.",
+       answer: false, source: "PS1 Q15g",
+       explanation: "$\\mathbb{Z}$ is an integral domain but not a field: $2$ has no multiplicative inverse in $\\mathbb{Z}$."},
+
+      {text: "Every field is an integral domain.",
+       answer: true, source: "PS1 Q15h",
+       explanation: "If $ab = 0$ and $a \\neq 0$ in a field, then $b = a^{-1}(ab) = 0$. So fields have no zero divisors."},
+
+      {text: "A polynomial over $K$ is a function $K \\to K$.",
+       answer: false, source: "PS1 Q15i",
+       explanation: "Over a finite field, distinct polynomials can define the same function. Over $\\mathbb{Z}_p$, the polynomials $t$ and $t^p$ agree on all inputs by Fermat's little theorem, but differ as polynomials."},
+
+      {text: "If $K$ is a field then $K[t]$ is a field.",
+       answer: false, source: "PS1 Q15j",
+       explanation: "The polynomial $t \\in K[t]$ has no multiplicative inverse in $K[t]$."},
+
+      // PS2 Q7
+      {text: "Every polynomial over a field $K$ has a zero in $K$.",
+       answer: false, source: "PS2 Q7a",
+       explanation: "$t^2 + 1$ over $\\mathbb{R}$ has no zero in $\\mathbb{R}$."},
+
+      {text: "Every polynomial which is irreducible over $\\mathbb{Q}$ is also irreducible over $\\mathbb{R}$.",
+       answer: false, source: "PS2 Q7b",
+       explanation: "$t^4 + 1$ is irreducible over $\\mathbb{Q}$ (Eisenstein after substituting $t \\mapsto t+1$) but factors as $(t^2 + \\sqrt{2}\\,t + 1)(t^2 - \\sqrt{2}\\,t + 1)$ over $\\mathbb{R}$."},
+
+      {text: "Every polynomial irreducible over $\\mathbb{Z}$ is also irreducible over $\\mathbb{Q}$.",
+       answer: true, source: "PS2 Q7c",
+       explanation: "This is Gauss's lemma: if a polynomial with integer coefficients factors over $\\mathbb{Q}$, it already factors over $\\mathbb{Z}$."},
+
+      {text: "Linear polynomials are irreducible.",
+       answer: true, source: "PS2 Q7d",
+       explanation: "A polynomial of degree $1$ cannot be written as a product of polynomials of smaller positive degree."},
+
+      {text: "There are infinitely many irreducible polynomials over $\\mathbb{Q}$.",
+       answer: true, source: "PS2 Q7e",
+       explanation: "For instance, $t - n$ is irreducible for each $n \\in \\mathbb{Z}$."},
+
+      {text: "Polynomials which are coprime have different degrees.",
+       answer: false, source: "PS2 Q7f",
+       explanation: "$t$ and $t + 1$ are coprime ($\\gcd = 1$) but both have degree $1$."},
+
+      {text: "A polynomial of prime degree is irreducible.",
+       answer: false, source: "PS2 Q7g",
+       explanation: "$t^3 - 1 = (t - 1)(t^2 + t + 1)$ has prime degree $3$ but is reducible."},
+
+      {text: "A polynomial of composite degree is reducible.",
+       answer: false, source: "PS2 Q7h",
+       explanation: "$t^4 + 1$ has composite degree $4$ but is irreducible over $\\mathbb{Q}$."},
+
+      // PS3 Q10
+      {text: "Every field has non-trivial extensions.",
+       answer: true, source: "PS3 Q10a",
+       explanation: "For any field $K$, the rational function field $K(x)$ is a proper extension."},
+
+      {text: "Every field has non-trivial algebraic extensions.",
+       answer: false, source: "PS3 Q10b",
+       explanation: "An algebraically closed field (e.g. $\\mathbb{C}$) has no proper algebraic extensions: every polynomial already splits."},
+
+      {text: "Every simple extension is algebraic.",
+       answer: false, source: "PS3 Q10c",
+       explanation: "$\\mathbb{Q}(t)$, where $t$ is transcendental, is a simple extension that is not algebraic."},
+
+      {text: "Every extension is simple.",
+       answer: false, source: "PS3 Q10d",
+       explanation: "$\\mathbb{F}_p(s,t)/\\mathbb{F}_p(s^p,t^p)$ is not simple: neither generator lies in the field generated by the other over the base field."},
+
+      {text: "All simple algebraic extensions are isomorphic.",
+       answer: false, source: "PS3 Q10e",
+       explanation: "$\\mathbb{Q}(\\sqrt{2})$ and $\\mathbb{Q}(\\sqrt{3})$ are both simple algebraic extensions of $\\mathbb{Q}$ but are not isomorphic."},
+
+      {text: "All simple transcendental extensions of a given field are isomorphic.",
+       answer: true, source: "PS3 Q10f",
+       explanation: "If $s$ and $t$ are both transcendental over $K$, then $K(s) \\cong K(t)$ via $s \\mapsto t$."},
+
+      {text: "Every minimum polynomial is monic.",
+       answer: true, source: "PS3 Q10g",
+       explanation: "By definition: the minimum polynomial is the unique monic polynomial of least degree annihilating the element."},
+
+      {text: "Monic polynomials are always irreducible.",
+       answer: false, source: "PS3 Q10h",
+       explanation: "$t^2 - 1 = (t - 1)(t + 1)$ is monic but reducible."},
+
+      {text: "Every polynomial is a constant multiple of an irreducible polynomial.",
+       answer: false, source: "PS3 Q10i",
+       explanation: "$t^2 - 1 = (t - 1)(t + 1)$ is a product of two distinct irreducibles, not a constant times a single irreducible."},
+
+      {text: "It is always safe to identify isomorphic fields.",
+       answer: false, source: "PS3 Q10j",
+       explanation: "When a field has non-trivial automorphisms, the choice of embedding matters. For example, $\\mathbb{Q}(\\sqrt{2})$ embeds into $\\mathbb{C}$ in two different ways ($\\sqrt{2} \\mapsto \\pm\\sqrt{2}$)."},
+
+      // PS4 Q10
+      {text: "Extensions of the same degree are isomorphic.",
+       answer: false, source: "PS4 Q10a",
+       explanation: "$\\mathbb{Q}(\\sqrt{2})$ and $\\mathbb{Q}(\\sqrt{3})$ both have degree $2$ over $\\mathbb{Q}$ but are not isomorphic as extensions."},
+
+      {text: "Isomorphic extensions have the same degree.",
+       answer: true, source: "PS4 Q10b",
+       explanation: "An isomorphism of extensions $L/K \\to M/K$ is a $K$-linear bijection, hence preserves dimension."},
+
+      {text: "Every algebraic extension is finite.",
+       answer: false, source: "PS4 Q10c",
+       explanation: "The algebraic numbers $\\mathbb{A}$ form an algebraic extension of $\\mathbb{Q}$ with $[\\mathbb{A}:\\mathbb{Q}] = \\infty$."},
+
+      {text: "Every transcendental extension is not finite.",
+       answer: true, source: "PS4 Q10d",
+       explanation: "A transcendental element $\\alpha$ gives $K(\\alpha) \\cong K(t)$, which has infinite dimension over $K$."},
+
+      {text: "Every element of $\\mathbb{C}$ is algebraic over $\\mathbb{R}$.",
+       answer: true, source: "PS4 Q10e",
+       explanation: "Every $z \\in \\mathbb{C}$ satisfies $(t - z)(t - \\bar{z}) = t^2 - 2\\operatorname{Re}(z)\\,t + |z|^2 \\in \\mathbb{R}[t]$."},
+
+      {text: "Every extension of $\\mathbb{R}$ is finite.",
+       answer: false, source: "PS4 Q10f",
+       explanation: "$\\mathbb{R}(t)$ is a transcendental extension of $\\mathbb{R}$ with infinite degree."},
+
+      {text: "Every algebraic extension of $\\mathbb{Q}$ is finite.",
+       answer: false, source: "PS4 Q10g",
+       explanation: "The algebraic numbers $\\mathbb{A}/\\mathbb{Q}$ form an algebraic extension of infinite degree."},
+
+      {text: "$\\mathbb{A}$ is the largest subfield of $\\mathbb{C}$ which is algebraic over $\\mathbb{Q}$.",
+       answer: true, source: "PS4 Q10h",
+       explanation: "$\\mathbb{A}$ consists of all $z \\in \\mathbb{C}$ algebraic over $\\mathbb{Q}$, and is closed under field operations. Any algebraic subfield of $\\mathbb{C}$ is contained in $\\mathbb{A}$ by definition."},
+
+      {text: "Every vector space is isomorphic to the vector space corresponding to some field extension.",
+       answer: false, source: "PS4 Q10i",
+       explanation: "The zero vector space $\\{0\\}$ has dimension $0$, but every field extension $L/K$ has $[L:K] \\geq 1$ since $1 \\in L$ is a nonzero vector."},
+
+      {text: "Every extension of a finite field is finite.",
+       answer: false, source: "PS4 Q10j",
+       explanation: "The algebraic closure $\\bar{\\mathbb{F}}_p$ is an infinite extension of $\\mathbb{F}_p$, containing $\\mathbb{F}_{p^n}$ for all $n$."},
+
+      // PS6 Q7
+      {text: "Every $K$-automorphism of $L$ is an automorphism of $L$.",
+       answer: true, source: "PS6 Q7a",
+       explanation: "A $K$-automorphism of $L$ is by definition an isomorphism $L \\to L$ (that fixes $K$), hence an automorphism of $L$."},
+
+      {text: "Every $L$-automorphism of $L$ is the identity.",
+       answer: true, source: "PS6 Q7b",
+       explanation: "An $L$-automorphism fixes every element of $L$, so it is the identity map."},
+
+      {text: "The Galois group of $L/K$ is a cyclic group.",
+       answer: false, source: "PS6 Q7c",
+       explanation: "$\\Gamma(\\mathbb{Q}(\\sqrt{2},\\sqrt{3})/\\mathbb{Q}) \\cong \\mathbb{Z}_2 \\times \\mathbb{Z}_2$, which is not cyclic."},
+
+      {text: "The Galois group of $\\mathbb{C}/\\mathbb{R}$ is abelian.",
+       answer: true, source: "PS6 Q7d",
+       explanation: "$\\Gamma(\\mathbb{C}/\\mathbb{R}) \\cong \\mathbb{Z}_2$ (the identity and complex conjugation), which is abelian."},
+
+      {text: "The maps ${}^*$ and ${}^\\dagger$ are always mutual inverses.",
+       answer: false, source: "PS6 Q7e",
+       explanation: "They are mutual inverses for Galois extensions (by the fundamental theorem), but not in general. For instance, $\\Gamma(\\mathbb{Q}(\\sqrt[3]{2})/\\mathbb{Q}) = \\{1\\}$, so $\\mathbb{Q}^{*\\dagger} = \\{1\\}^\\dagger = \\mathbb{Q}(\\sqrt[3]{2}) \\neq \\mathbb{Q}$."},
+
+      {text: "The maps ${}^*$ and ${}^\\dagger$ preserve inclusions.",
+       answer: false, source: "PS6 Q7f",
+       explanation: "They reverse inclusions: $M_1 \\subseteq M_2$ implies $M_1^* \\supseteq M_2^*$, and $H_1 \\subseteq H_2$ implies $H_1^\\dagger \\supseteq H_2^\\dagger$."},
+
+      {text: "If $\\Gamma(L/K) = 1$ then $L = K$.",
+       answer: false, source: "PS6 Q7g",
+       explanation: "$\\Gamma(\\mathbb{Q}(\\sqrt[3]{2})/\\mathbb{Q}) = \\{1\\}$ since the only real root of $t^3 - 2$ is $\\sqrt[3]{2}$, yet $\\mathbb{Q}(\\sqrt[3]{2}) \\neq \\mathbb{Q}$."},
+
+      {text: "If $L = K$ then $\\Gamma(L/K) = 1$.",
+       answer: true, source: "PS6 Q7h",
+       explanation: "If $L = K$ then every $K$-automorphism of $L = K$ must be the identity."},
+
+      {text: "$K(t)$ has only one $K$-automorphism.",
+       answer: false, source: "PS6 Q7i",
+       explanation: "The map $t \\mapsto t + 1$ extends to a $K$-automorphism of $K(t)$. More generally, $t \\mapsto (at+b)/(ct+d)$ with $ad - bc \\neq 0$ gives a $K$-automorphism."},
+
+      {text: "Galois groups are easier to define than to compute.",
+       answer: true, source: "PS6 Q7j",
+       explanation: "The definition is straightforward, but computing Galois groups in practice requires significant work."},
+
+      // PS7 Q8
+      {text: "Every polynomial splits over some field.",
+       answer: true, source: "PS7 Q8a",
+       explanation: "By the existence theorem for splitting fields."},
+
+      {text: "The polynomial $t^3 + 5$ is separable over $\\mathbb{Z}_7$.",
+       answer: true, source: "PS7 Q8b",
+       explanation: "The formal derivative is $3t^2$. Since $3 \\neq 0$ in $\\mathbb{Z}_7$, we get $\\gcd(t^3 + 5,\\, 3t^2) = \\gcd(t^3 + 5,\\, t^2) = 1$ (the constant term $5 \\neq 0$). So $t^3 + 5$ has no repeated roots."},
+
+      {text: "Splitting fields are unique up to isomorphism.",
+       answer: true, source: "PS7 Q8c",
+       explanation: "By the uniqueness theorem for splitting fields."},
+
+      {text: "Every finite extension is normal.",
+       answer: false, source: "PS7 Q8d",
+       explanation: "$\\mathbb{Q}(\\sqrt[3]{2})/\\mathbb{Q}$ is finite but not normal: $t^3 - 2$ has a root there but does not split (its other roots are non-real)."},
+
+      {text: "Every separable extension is normal.",
+       answer: false, source: "PS7 Q8e",
+       explanation: "$\\mathbb{Q}(\\sqrt[3]{2})/\\mathbb{Q}$ is separable (characteristic $0$) but not normal."},
+
+      {text: "Every finite normal extension is a splitting field for some polynomial.",
+       answer: true, source: "PS7 Q8f",
+       explanation: "A finite normal extension is the splitting field of the product of the minimum polynomials of a set of generators."},
+
+      {text: "$\\mathbb{Q}(\\sqrt{19})/\\mathbb{Q}$ is a separable normal extension.",
+       answer: true, source: "PS7 Q8g",
+       explanation: "It has degree $2$ over $\\mathbb{Q}$: separable since $\\operatorname{char}(\\mathbb{Q}) = 0$, and normal since every degree-$2$ extension is normal."},
+
+      {text: "$\\mathbb{Q}(\\sqrt{21})/\\mathbb{Q}$ is a separable normal extension.",
+       answer: true, source: "PS7 Q8h",
+       explanation: "Same reasoning: degree $2$, characteristic $0$ gives separability, and degree $2$ gives normality."},
+
+      {text: "A reducible polynomial cannot be separable.",
+       answer: false, source: "PS7 Q8i",
+       explanation: "$(t - 1)(t - 2) \\in \\mathbb{Q}[t]$ is reducible, yet separable: its roots $1$ and $2$ are distinct."},
+
+      {text: "If $Df = 0$ then $f = 0$, for a polynomial $f$ over a field.",
+       answer: false, source: "PS7 Q8j",
+       explanation: "Over a field of characteristic $p > 0$, the polynomial $f(t) = t^p$ has $Df = pt^{p-1} = 0$, but $f \\neq 0$."},
+
+      // PS8 Q6
+      {text: "If $S \\subseteq T$ is a finite set and $|S| = |T|$ then $S = T$.",
+       answer: true, source: "PS8 Q6a",
+       explanation: "A finite set $S \\subseteq T$ with $|S| = |T|$ forces $S = T$: the inclusion is an injection between equicardinal finite sets, hence a bijection."},
+
+      {text: "If $S \\subseteq T$ are infinite sets and $|S| = |T|$, then $S = T$.",
+       answer: false, source: "PS8 Q6b",
+       explanation: "$\\mathbb{Z} \\subsetneq \\mathbb{Q}$ but $|\\mathbb{Z}| = |\\mathbb{Q}|$ (both are countably infinite)."},
+
+      {text: "There is only one monomorphism $\\mathbb{Q} \\to \\mathbb{Q}$.",
+       answer: true, source: "PS8 Q6c",
+       explanation: "Any monomorphism $\\phi\\colon \\mathbb{Q} \\to \\mathbb{Q}$ satisfies $\\phi(1) = 1$, hence $\\phi(n) = n$ for all $n \\in \\mathbb{Z}$, and then $\\phi(m/n) = m/n$ for all rationals."},
+
+      {text: "There are precisely $p$ automorphisms of $\\mathbb{Z}_p$.",
+       answer: false, source: "PS8 Q6d",
+       explanation: "The only automorphism of $\\mathbb{Z}_p$ is the identity: $\\phi(1) = 1$ determines $\\phi$ on all of $\\mathbb{Z}_p$."},
+
+      {text: "If $K$ and $L$ are fields there exists at least one monomorphism $K \\to L$.",
+       answer: false, source: "PS8 Q6e",
+       explanation: "There is no monomorphism $\\mathbb{Q} \\to \\mathbb{Z}_2$: they have different characteristics."},
+
+      {text: "If $K$ and $L$ are fields and there is a monomorphism $K \\to L$, then $K$ and $L$ have the same characteristic.",
+       answer: true, source: "PS8 Q6f",
+       explanation: "A monomorphism $\\phi\\colon K \\to L$ satisfies $\\phi(n \\cdot 1_K) = n \\cdot 1_L$, so $n \\cdot 1_K = 0$ iff $n \\cdot 1_L = 0$."},
+
+      {text: "If $K$ and $L$ are fields of equal characteristic, there exists a monomorphism $K \\to L$.",
+       answer: false, source: "PS8 Q6g",
+       explanation: "$\\mathbb{R}$ and $\\mathbb{Q}(\\sqrt{2})$ both have characteristic $0$, but there is no monomorphism $\\mathbb{R} \\to \\mathbb{Q}(\\sqrt{2})$ since $\\mathbb{R}$ is uncountable and $\\mathbb{Q}(\\sqrt{2})$ is countable."},
+
+      {text: "If $K$ is a field of characteristic $p$, there exists a unique monomorphism $\\mathbb{Z}_p \\to K$.",
+       answer: true, source: "PS8 Q6h",
+       explanation: "The unique ring homomorphism $\\mathbb{Z} \\to K$ (sending $1 \\mapsto 1_K$) has kernel $p\\mathbb{Z}$, so it factors uniquely through $\\mathbb{Z}_p \\to K$."},
+
+      {text: "Distinct automorphisms of a field $K$ are linearly independent over $K$.",
+       answer: true, source: "PS8 Q6i",
+       explanation: "This is Dedekind's theorem on the linear independence of characters."},
+
+      {text: "Linearly independent monomorphisms are distinct.",
+       answer: true, source: "PS8 Q6j",
+       explanation: "If $\\phi_i = \\phi_j$ then $1 \\cdot \\phi_i + (-1) \\cdot \\phi_j = 0$, giving a nontrivial linear dependence. So linearly independent monomorphisms must be distinct."},
+
+      // PS11 Q11
+      {text: "Every solvable group is a $p$-group.",
+       answer: false, source: "PS11 Q11a",
+       explanation: "$\\mathbb{Z}_6$ is solvable (it is abelian) but not a $p$-group."},
+
+      {text: "Every Sylow subgroup of a finite group is solvable.",
+       answer: true, source: "PS11 Q11b",
+       explanation: "A Sylow $p$-subgroup is a $p$-group, and every $p$-group is solvable."},
+
+      {text: "A direct product of solvable groups is solvable.",
+       answer: true, source: "PS11 Q11c",
+       explanation: "If $N$ and $G/N$ are solvable then $G$ is solvable. For $G = A \\times B$, take $N = A \\times \\{1\\}$; then $N \\cong A$ and $G/N \\cong B$ are both solvable."},
+
+      {text: "A simple solvable group is cyclic.",
+       answer: true, source: "PS11 Q11d",
+       explanation: "A simple solvable group is cyclic of prime order."},
+
+      {text: "Every cyclic group is simple.",
+       answer: false, source: "PS11 Q11e",
+       explanation: "$\\mathbb{Z}_4$ is cyclic but not simple: it has the proper normal subgroup $\\{0, 2\\} \\cong \\mathbb{Z}_2$."},
+
+      {text: "The symmetric group $S_n$ is simple if $n \\geq 5$.",
+       answer: false, source: "PS11 Q11f",
+       explanation: "$A_n$ is a normal subgroup of $S_n$ for all $n$, so $S_n$ has a proper nontrivial normal subgroup and is not simple."},
+
+      {text: "The conjugacy classes of a group $G$ are all subgroups of $G$.",
+       answer: false, source: "PS11 Q11g",
+       explanation: "A conjugacy class need not be a subgroup: it generally does not contain the identity unless it is the class $\\{e\\}$, and it is not closed under multiplication."},
+
+      {text: "Every finite group possesses Sylow $p$-subgroups for any prime $p$.",
+       answer: true, source: "PS11 Q11h",
+       explanation: "By Sylow's theorem. If $p \\nmid |G|$ then the trivial subgroup $\\{e\\}$ is the unique Sylow $p$-subgroup."},
+
+      {text: "Every finite nontrivial $p$-group has nontrivial centre.",
+       answer: true, source: "PS11 Q11i",
+       explanation: "This is the centre of a $p$-group theorem."},
+
+      {text: "Every simple $p$-group is abelian.",
+       answer: true, source: "PS11 Q11j",
+       explanation: "A simple $p$-group is solvable (every $p$-group is), so it is cyclic of prime order, hence abelian."},
+
+      // PS12 Q4
+      {text: "Every quartic equation over a field of characteristic zero can be solved by radicals.",
+       answer: true, source: "PS12 Q4a",
+       explanation: "The Galois group is a subgroup of $S_4$, which is solvable."},
+
+      {text: "Every radical extension is finite.",
+       answer: true, source: "PS12 Q4b",
+       explanation: "A radical tower has finitely many steps, each of finite degree, so the total degree is finite."},
+
+      {text: "Every finite extension is radical.",
+       answer: false, source: "PS12 Q4c",
+       explanation: "The splitting field of $t^5 - 4t + 2$ over $\\mathbb{Q}$ is a finite extension whose Galois group $S_5$ is not solvable, so it is not radical."},
+
+      {text: "The order of the Galois group of a polynomial of degree $n$ divides $n!$.",
+       answer: true, source: "PS12 Q4d",
+       explanation: "The Galois group permutes the $n$ roots, giving a subgroup of $S_n$, so its order divides $|S_n| = n!$."},
+
+      {text: "Any reducible quintic polynomial can be solved by radicals.",
+       answer: true, source: "PS12 Q4e",
+       explanation: "Each irreducible factor has degree $\\leq 4$ and is therefore solvable by radicals (its Galois group is a subgroup of $S_4$)."},
+
+      {text: "There exist quartics with Galois group $S_4$.",
+       answer: true, source: "PS12 Q4f",
+       explanation: "For example, $t^4 - t - 1$ has Galois group $S_4$ over $\\mathbb{Q}$."},
+
+      {text: "An irreducible polynomial of degree $11$ with exactly two non-real zeros has Galois group $S_{11}$.",
+       answer: true, source: "PS12 Q4g",
+       explanation: "Irreducibility gives an $11$-cycle (by Cauchy, since $11$ is prime and divides the group order), complex conjugation gives a transposition, and together they generate $S_{11}$."},
+
+      {text: "The normal closure of a radical extension is radical.",
+       answer: true, source: "PS12 Q4h",
+       explanation: "This is Theorem 14.4."},
+
+      {text: "$A_5$ has sixty elements.",
+       answer: true, source: "PS12 Q4i",
+       explanation: "$|A_5| = 5!/2 = 60$."},
+
+      // PS13 Q7
+      {text: "There is a finite field with $124$ elements.",
+       answer: false, source: "PS13 Q7a",
+       explanation: "$124 = 4 \\times 31$ is not a prime power."},
+
+      {text: "There is a finite field whose multiplicative group has $124$ elements.",
+       answer: true, source: "PS13 Q7b",
+       explanation: "The field $\\mathbf{GF}(125) = \\mathbf{GF}(5^3)$ has multiplicative group of order $124$."},
+
+      {text: "There is a finite field with $125$ elements.",
+       answer: true, source: "PS13 Q7c",
+       explanation: "$125 = 5^3$ is a prime power."},
+
+      {text: "The multiplicative group of $\\mathbf{GF}(19)$ contains an element of order $3$.",
+       answer: true, source: "PS13 Q7d",
+       explanation: "The multiplicative group of $\\mathbf{GF}(19)$ is cyclic of order $18 = 2 \\times 3^2$. Since $3 \\mid 18$, it contains an element of order $3$."},
+
+      {text: "All fields with $121$ elements are isomorphic.",
+       answer: true, source: "PS13 Q7e",
+       explanation: "$121 = 11^2$ is a prime power, and there is exactly one field of each prime-power order up to isomorphism."},
+
+      {text: "$\\mathbf{GF}(2401)$ has a subfield isomorphic to $\\mathbf{GF}(49)$.",
+       answer: true, source: "PS13 Q7f",
+       explanation: "$2401 = 7^4$ and $49 = 7^2$. Since $2 \\mid 4$, $\\mathbf{GF}(7^4)$ contains a unique subfield isomorphic to $\\mathbf{GF}(7^2)$."},
+
+      {text: "Any monomorphism from a finite field to itself is an automorphism.",
+       answer: true, source: "PS13 Q7g",
+       explanation: "An injective map from a finite set to itself is surjective."},
+
+      {text: "The additive group of a finite field is cyclic.",
+       answer: false, source: "PS13 Q7h",
+       explanation: "The additive group of $\\mathbf{GF}(p^n)$ is $\\mathbb{Z}_p^n$, which is not cyclic when $n \\geq 2$ (e.g. the additive group of $\\mathbf{GF}(4)$ is $\\mathbb{Z}_2 \\times \\mathbb{Z}_2$)."},
+
+      {text: "The multiplicative group of any field is cyclic.",
+       answer: false, source: "PS13 Q7i",
+       explanation: "This holds for finite fields but not in general. For example, $\\mathbb{Q} \\setminus \\{0\\}$ under multiplication is not cyclic."},
+
+      {text: "The exponent of a group is the maximum order of its elements.",
+       answer: false, source: "PS13 Q7j",
+       explanation: "The exponent is the least common multiple of all element orders, not the maximum. In $S_3$, the maximum element order is $3$ while the exponent is $\\operatorname{lcm}(1,2,3) = 6$."}
+    ];
+
+    var shuffled, current, streak, timerInterval, timeLeft;
+    var TOTAL_TIME = 10000;
+    var TICK = 50;
+    var RELAYS = ["wss://relay.damus.io", "wss://nos.lol"];
+    var BOARD_VERSION = 2;  // increment to reset the leaderboard
+    var D_TAG = "galois-tf-streak-v" + BOARD_VERSION;
+    var pool = new SimplePool();
+
+    /* --- Hex helpers --- */
+
+    function bytesToHex(bytes) {
+      return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function hexToBytes(hex) {
+      var bytes = new Uint8Array(hex.length / 2);
+      for (var i = 0; i < hex.length; i += 2)
+        bytes[i / 2] = parseInt(hex.substring(i, i + 2), 16);
+      return bytes;
+    }
+
+    /* --- Nostr identity --- */
+
+    function ensureIdentity() {
+      var sk = localStorage.getItem("nostr_sk");
+      if (sk) return { sk: hexToBytes(sk), pk: localStorage.getItem("nostr_pk") };
+      var secretKey = generateSecretKey();
+      var pk = getPublicKey(secretKey);
+      localStorage.setItem("nostr_sk", bytesToHex(secretKey));
+      localStorage.setItem("nostr_pk", pk);
+      return { sk: secretKey, pk: pk };
+    }
+
+    /* --- Leaderboard --- */
+
+    async function fetchLeaderboard() {
+      try {
+        var events = await pool.querySync(RELAYS, {
+          kinds: [30078],
+          "#d": [D_TAG]
+        });
+        var best = {};
+        for (var ev of events) {
+          if (best[ev.pubkey] && best[ev.pubkey].created_at >= ev.created_at)
+            continue;
+          best[ev.pubkey] = ev;
+        }
+        var entries = [];
+        for (var pk in best) {
+          var ev = best[pk];
+          try {
+            var content = JSON.parse(ev.content);
+            var nameTag = ev.tags.find(t => t[0] === "name");
+            entries.push({
+              pubkey: pk,
+              name: nameTag ? nameTag[1] : pk.slice(0, 8),
+              streak: content.streak || 0
+            });
+          } catch (e) { /* skip malformed */ }
+        }
+        entries.sort((a, b) => b.streak - a.streak);
+        return entries.slice(0, 10);
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function renderLeaderboard(container, entries) {
+      if (!entries || entries.length === 0) {
+        container.style.display = "none";
+        return;
+      }
+      var myPk = localStorage.getItem("nostr_pk") || "";
+      var html = "<h3>Leaderboard</h3><div class='leaderboard-card'><table>"
+        + "<tr><th>#</th><th>Name</th><th>Streak</th></tr>";
+      for (var i = 0; i < entries.length; i++) {
+        var e = entries[i];
+        var cls = e.pubkey === myPk ? " class='highlight'" : "";
+        html += "<tr" + cls + "><td>" + (i + 1) + "</td><td>"
+          + escapeHtml(e.name) + "</td><td>" + e.streak + "</td></tr>";
+      }
+      html += "</table></div>";
+      container.innerHTML = html;
+      container.style.display = "block";
+    }
+
+    function escapeHtml(s) {
+      var d = document.createElement("div");
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    function qualifiesForBoard(s, entries) {
+      if (s <= 0) return false;
+      if (entries.length < 10) return true;
+      return s > entries[entries.length - 1].streak;
+    }
+
+    async function publishScore(s, name) {
+      var id = ensureIdentity();
+      var event = finalizeEvent({
+        kind: 30078,
+        created_at: Math.floor(Date.now() / 1000),
+        tags: [["d", D_TAG], ["name", name]],
+        content: JSON.stringify({ streak: s })
+      }, id.sk);
+      await Promise.any(pool.publish(RELAYS, event));
+    }
+
+    /* --- Game --- */
+
+    function fisherYates(arr) {
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+      }
+      return a;
+    }
+
+    function showScreen(id) {
+      var screens = document.querySelectorAll(".screen");
+      for (var i = 0; i < screens.length; i++)
+        screens[i].classList.remove("active");
+      document.getElementById(id).classList.add("active");
+    }
+
+    function renderMath(el) {
+      renderMathInElement(el, {
+        delimiters: [
+          {left: "$$", right: "$$", display: true},
+          {left: "$", right: "$", display: false}
+        ],
+        throwOnError: false
+      });
+    }
+
+    function startGame() {
+      shuffled = fisherYates(questions);
+      current = 0;
+      streak = 0;
+      document.getElementById("streak-count").textContent = "0";
+      showScreen("game-screen");
+      showQuestion();
+    }
+
+    function showQuestion() {
+      if (current >= shuffled.length) {
+        endGame(true);
+        return;
+      }
+      var q = shuffled[current];
+      document.getElementById("source-label").textContent = q.source;
+      var qt = document.getElementById("question-text");
+      qt.textContent = q.text;
+      var card = document.getElementById("card");
+      card.className = "card";
+      renderMath(qt);
+      document.getElementById("btn-true").disabled = false;
+      document.getElementById("btn-false").disabled = false;
+      startTimer();
+    }
+
+    function startTimer() {
+      timeLeft = TOTAL_TIME;
+      clearInterval(timerInterval);
+      updateBar();
+      timerInterval = setInterval(function () {
+        timeLeft -= TICK;
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          updateBar();
+          clearInterval(timerInterval);
+          onTimeout();
+        } else {
+          updateBar();
+        }
+      }, TICK);
+    }
+
+    function updateBar() {
+      var bar = document.getElementById("timer-fill");
+      var pct = (timeLeft / TOTAL_TIME) * 100;
+      bar.style.width = pct + "%";
+      if (pct > 50) bar.style.backgroundColor = "#4caf50";
+      else if (pct > 25) bar.style.backgroundColor = "#ff9800";
+      else bar.style.backgroundColor = "#f44336";
+    }
+
+    function answer(val) {
+      clearInterval(timerInterval);
+      document.getElementById("btn-true").disabled = true;
+      document.getElementById("btn-false").disabled = true;
+      var q = shuffled[current];
+      var card = document.getElementById("card");
+      if (val === q.answer) {
+        card.classList.add("correct");
+        streak++;
+        document.getElementById("streak-count").textContent = streak;
+        current++;
+        setTimeout(showQuestion, 500);
+      } else {
+        card.classList.add("incorrect");
+        setTimeout(function () { endGame(false, q, false); }, 500);
+      }
+    }
+
+    function onTimeout() {
+      document.getElementById("btn-true").disabled = true;
+      document.getElementById("btn-false").disabled = true;
+      document.getElementById("card").classList.add("incorrect");
+      var q = shuffled[current];
+      setTimeout(function () { endGame(false, q, true); }, 500);
+    }
+
+    /* Pending publish state for name prompt flow */
+    var pendingStreak = 0;
+
+    async function endGame(allCorrect, lastQ, timedOut) {
+      clearInterval(timerInterval);
+      showScreen("end-screen");
+      document.getElementById("final-streak").textContent = streak;
+      document.getElementById("streak-label").textContent = "Final streak";
+      var endCard = document.getElementById("end-card");
+      var endPerfect = document.getElementById("end-perfect");
+      var newBest = document.getElementById("end-new-best");
+      var namePrompt = document.getElementById("name-prompt");
+
+      newBest.style.display = "none";
+      namePrompt.style.display = "none";
+
+      if (allCorrect) {
+        document.getElementById("end-title").textContent = "Perfect!";
+        endPerfect.textContent =
+          "You answered all " + questions.length + " questions correctly!";
+        endPerfect.style.display = "block";
+        endCard.style.display = "none";
+      } else {
+        document.getElementById("end-title").textContent =
+          timedOut ? "Time\u2019s up!" : "Wrong!";
+        endPerfect.style.display = "none";
+        endCard.style.display = "block";
+
+        document.getElementById("end-source").textContent = lastQ.source;
+
+        var stmt = document.getElementById("end-statement");
+        stmt.textContent = lastQ.text;
+        renderMath(stmt);
+
+        var verdict = document.getElementById("end-verdict");
+        if (lastQ.answer) {
+          verdict.textContent = "True";
+          verdict.className = "end-verdict is-true";
+        } else {
+          verdict.textContent = "False";
+          verdict.className = "end-verdict is-false";
+        }
+
+        var expl = document.getElementById("end-explanation");
+        expl.textContent = lastQ.explanation;
+        renderMath(expl);
+      }
+
+      /* Leaderboard logic */
+      var entries = await fetchLeaderboard();
+      var bestStored = parseInt(localStorage.getItem("best_streak") || "0", 10);
+      var isNewBest = streak > bestStored;
+      var qualifies = qualifiesForBoard(streak, entries);
+
+      if (qualifies && isNewBest) {
+        localStorage.setItem("best_streak", streak);
+        newBest.style.display = "block";
+        var storedName = localStorage.getItem("nostr_name");
+        if (!storedName) {
+          pendingStreak = streak;
+          namePrompt.style.display = "block";
+          document.getElementById("name-input").value = "";
+          document.getElementById("name-input").focus();
+        } else {
+          try { await publishScore(streak, storedName); } catch (e) {}
+          entries = await fetchLeaderboard();
+        }
+      }
+
+      renderLeaderboard(document.getElementById("end-leaderboard"), entries);
+    }
+
+    async function submitName() {
+      var input = document.getElementById("name-input");
+      var name = input.value.trim();
+      if (!name) return;
+      localStorage.setItem("nostr_name", name);
+      document.getElementById("name-prompt").style.display = "none";
+      try { await publishScore(pendingStreak, name); } catch (e) {}
+      var entries = await fetchLeaderboard();
+      renderLeaderboard(document.getElementById("end-leaderboard"), entries);
+    }
+
+    /* Expose to onclick handlers */
+    window.startGame = startGame;
+    window.answer = answer;
+    window.submitName = submitName;
+
+    /* Load leaderboard on start screen */
+    fetchLeaderboard().then(function (entries) {
+      renderLeaderboard(
+        document.getElementById("start-leaderboard"), entries);
+    });
+  </script>
+</body>
+</html>
